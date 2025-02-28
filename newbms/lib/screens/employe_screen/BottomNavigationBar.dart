@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:newbms/screens/employe_screen/complain/complain_screen.dart';
-import 'package:newbms/screens/employe_screen/dashbord_screen.dart';
+import 'package:newbms/screens/employe_screen/dashbord_employe_screen.dart';
 import 'package:newbms/screens/employe_screen/leave/leave_list_scree.dart';
 import 'package:newbms/screens/employe_screen/owner_list_screen.dart';
 import 'package:newbms/screens/employe_screen/profil_emplyoe_screen.dart';
@@ -62,7 +62,7 @@ class _BottomNavigationState extends State<BottomNavigation>
   @override
   Widget build(BuildContext context) {
     final List<Widget> _pages = [
-      DashbordScreen(),
+      DashbordEmployeScreen(),
       VisitorScreen(),
       ComplainListScreen(),
       ReportVisitor(),

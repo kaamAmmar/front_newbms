@@ -1,12 +1,9 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'package:newbms/screens/Admin/home_admin_screen.dart';
-import 'package:newbms/screens/Owner/home_owner_screen.dart';
-import 'package:newbms/screens/Super_Admin/home_super_admin_screen.dart';
-import 'package:newbms/screens/Tenant/home_tenant_screen.dart';
-import 'package:newbms/screens/employe_screen/home_employee_screen.dart';
+import 'package:newbms/repo/auth/auth_repo.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../home_screen/home_screen.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -22,12 +19,12 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _obscurePassword = true;
   bool _rememberMe = false;
 
-  final String apiUrl = "http://localhost:8000/api/auth/login";
-
+  
   @override
   void initState() {
     super.initState();
     _loadSavedCredentials();
+    
   }
 
   Future<void> _loadSavedCredentials() async {
@@ -45,26 +42,13 @@ class _AuthScreenState extends State<AuthScreen> {
       final password = _passwordController.text.trim();
 
       try {
-        final response = await http.post(
-          Uri.parse(apiUrl),
-          headers: {"Content-Type": "application/json"},
-          body: jsonEncode({"email": email, "password": password}),
-        );
+   
+        final bool response = await AuthRepo.login(email, password);
 
-        if (response.statusCode == 200) {
-          final data = jsonDecode(response.body);
-          if (data['status'] == 200) {
-            SharedPreferences prefs = await SharedPreferences.getInstance();
-            await prefs.setString("accessToken", data['accessToken']);
-            await prefs.setString("email", data['email']);
-            await prefs.setString("user_name", data['user_name']);
-            await prefs.setString("user_id", data['user_id'].toString());
-            await prefs.setString("user_type", data['user_type']);
-            await prefs.setString(
-                "building_id", data['building_id'].toString());
-            await prefs.setString("user_image", data['user_image']);
 
-            if (_rememberMe) {
+
+        if ( response== true) {
+          /* if (_rememberMe) {
               await prefs.setString("saved_email", email);
               await prefs.setString("saved_password", password);
               await prefs.setBool("remember_me", true);
@@ -72,14 +56,10 @@ class _AuthScreenState extends State<AuthScreen> {
               await prefs.remove("saved_email");
               await prefs.remove("saved_password");
               await prefs.setBool("remember_me", false);
-            }
+            }*/
+          
 
-            _redirectUser(data['user_type'], data['user_name']);
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text("Incorrect email or password")),
-            );
-          }
+          
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -94,41 +74,11 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  void _redirectUser(String userType, String userName) {
-    Widget screen;
-    switch (userType) {
-      case "S":
-        screen = HomeSuperAdminScreen();
-        break;
-      case "A":
-        screen = HomeAdminScreen();
-        break;
-      case "E":
-        screen = HomeEmployeeScreen();
-        break;
-      case "O":
-        screen = HomeOwnerScreen();
-        break;
-      case "T":
-        screen = HomeTenantScreen();
-        break;
-      default:
-        screen = HomeEmployeeScreen(); // Valeur par défaut
-        break;
-    }
-
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => screen),
-    );
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("Welcome $userName!")),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
+    _emailController.text="benghaziaymen9@gmail.com";
+    _passwordController.text="Aymen123";
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -241,7 +191,10 @@ class _AuthScreenState extends State<AuthScreen> {
 
                       const SizedBox(height: 20),
                       ElevatedButton(
-                        onPressed: _login,
+                        onPressed:(){
+                           _login();
+                           Navigator.push(context, MaterialPageRoute(builder: (context) => const HomeScreen(),));
+                        },
                         child: const Text("Login"),
                       ),
                     ],

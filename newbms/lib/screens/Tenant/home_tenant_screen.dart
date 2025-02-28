@@ -81,27 +81,9 @@ class _HomeTenantScreenState extends State<HomeTenantScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Bonjour, $userName"),
-        backgroundColor: Colors.teal,
-        actions: [
-          IconButton(
-            icon: Icon(Icons.refresh),
-            onPressed: () {
-              setState(() {
-                isLoading = true;
-              });
-              fetchDashboardData();
-            },
-          ),
-          IconButton(
-            icon: Icon(Icons.notifications, color: Colors.amber),
-            onPressed: () {},
-          ),
-        ],
-      ),
+      
       body: isLoading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
                 // Statistiques au-dessus du TabBar
