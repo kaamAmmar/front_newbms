@@ -25,6 +25,7 @@ part of 'global_bloc.dart';
   final List<dynamic> leaveRequests;
   final List<dynamic> floors;
   final List<dynamic> units;
+  final List<dynamic> owners;
 
    const GlobalState({
      this.userName ="",
@@ -50,6 +51,7 @@ part of 'global_bloc.dart';
       this.leaveRequests = const[],
       this.floors = const[],
       this.units = const[],
+      this.owners = const[],
    });
   
   
@@ -77,7 +79,8 @@ part of 'global_bloc.dart';
     List<dynamic>? visitor,
     List<dynamic>? leaveRequests,
     List<dynamic>? floors,
-     List<dynamic>? units,
+    List<dynamic>? units,
+    List<dynamic>? owners,
 
   }) {
     return GlobalState(
@@ -103,6 +106,7 @@ part of 'global_bloc.dart';
       leaveRequests: leaveRequests??this.leaveRequests,
       floors: floors??this.floors,
       units: units??this.units,
+      owners: owners??this.owners,
       
  
     );
@@ -110,7 +114,7 @@ part of 'global_bloc.dart';
   
   @override
   List<Object?> get props => [userName, userEmail, isLoggedIn, userId, userImage, totalTenants, totalOwners, totalUnits, isLoading, totalFloor,
-  totalRenters, totalEmployees, totalFunds, pendingPayments, openComplaints, maintenanceRequests, totalNotices, complaints,visitors,leaveRequests,floors,units];
+  totalRenters, totalEmployees, totalFunds, pendingPayments, openComplaints, maintenanceRequests, totalNotices, complaints,visitors,leaveRequests,floors,units,owners];
  }
 
 

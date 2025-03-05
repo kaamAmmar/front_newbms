@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:newbms/screens/Admin/Floor/floor_list_screen.dart';
+import 'package:newbms/screens/Admin/owner/list_owner_screen.dart';
 import 'package:newbms/screens/Admin/unite/unite_list_screen.dart';
 
 
@@ -91,7 +92,9 @@ Widget build(BuildContext context) {
                       icon: Icons.person_pin, // Represents ownership
                       title: 'Owner',
                       color: Colors.teal,
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context)=>const ListOwnerScreen()));
+                      },
                     ),
                     DashboardCard(
                       icon: Icons.people_alt, // Better for tenants

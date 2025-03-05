@@ -200,4 +200,23 @@ class DashboardRepo {
     }
   
   }
+
+    Future<List<dynamic>> fetchOwners(int buildingId) async {
+    try {
+      final response =
+          await _dioHelper.getData(url: "$ownerListUrl$buildingId");
+      if (response.statusCode == 200) {
+        final data = response.data["data"];
+        // Vérifie que la réponse est une liste
+
+        return data; // Retourne la liste directement
+      } else {
+        print("Failed to fetch owners: ${response.statusCode}");
+        return [];
+      }
+    } catch (e) {
+      print("Error fetching owners : $e");
+      return [];
+    }
+  }
 }

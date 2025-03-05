@@ -22,3 +22,6 @@ class GlobalfetchfloorWithBuildingIdEvent extends GlobalEvent{
 class  GlobalfetchUniteWithBuildingIdEvent  extends GlobalEvent{
   GlobalfetchUniteWithBuildingIdEvent();
 }
+class  GlobalfetchOwnerWithBuildingIdEvent  extends GlobalEvent{
+  GlobalfetchOwnerWithBuildingIdEvent();
+}

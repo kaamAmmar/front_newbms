@@ -6,3 +6,4 @@ const String visitorsListUrl="/listVisitors/";
 const String leavesListUrl="/getUserRequest/";
 const String floorListUrl="/listFloorBuilding/";
 const String uniteListUrl="/listUnite/";
+const String ownerListUrl="/listOwnersByBuilding/";

@@ -17,6 +17,7 @@ class GlobalBloc extends Bloc<GlobalEvent, GlobalState> {
     on<GlobalfetchleaveWithUserIdEvent>(_onFetchleaveWithUserId);
     on<GlobalfetchfloorWithBuildingIdEvent>(_onFetchfloorWithBuildingId);
     on< GlobalfetchUniteWithBuildingIdEvent >(_onFetchUniteWithBuildingId);
+     on< GlobalfetchOwnerWithBuildingIdEvent >(_onFetchOwnerWithBuildingId);
   }
 
   FutureOr<void> _onLoadUserData(
@@ -136,5 +137,14 @@ class GlobalBloc extends Bloc<GlobalEvent, GlobalState> {
     final List<dynamic> units=
         await dashboardRepo.fetchUnites(int.tryParse(buildingId) ?? 0);
     emit(state.copyWith(units: units));
+  }
+  FutureOr<void> _onFetchOwnerWithBuildingId(
+      GlobalfetchOwnerWithBuildingIdEvent event,
+      Emitter<GlobalState> emit) async {
+    final DashboardRepo dashboardRepo = DashboardRepo();
+    final String buildingId = CacheHelper.getData(key: "building_id");
+    final List<dynamic> owners=
+        await dashboardRepo.fetchOwners(int.tryParse(buildingId) ?? 0);
+    emit(state.copyWith(owners: owners));
   }
 }
