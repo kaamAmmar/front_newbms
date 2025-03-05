@@ -53,6 +53,12 @@ class _DashbordScreenState extends State<DashbordEmployeScreen> {
                   color: Colors.orange,
                   value: state.totalUnits.toString(),
                 ),
+                StatCard(
+                  icon: FeatherIcons.home,
+                  label: "Complaints",
+                  color: Colors.red,
+                  value: state.openComplaints.toString(),
+                ),
               ],
             ),
           ),

@@ -70,7 +70,7 @@ class _BottomNavigationState extends State<BottomNavigation>
     ];
 
     final List<Widget> _tabPages = [
-      userId != 0 ? LeaveRequestTable(userId: userId) : Text("No User ID"),
+      userId != 0 ? LeaveRequestTable(): Text("No User ID"),
       Text("Salary Content"),
       buildingId != null
           ? OwnerListScreen(buildingId: buildingId!)

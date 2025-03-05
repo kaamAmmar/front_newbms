@@ -21,8 +21,10 @@ part of 'global_bloc.dart';
   final int maintenanceRequests;
   final int totalNotices ;
   final List<dynamic> complaints;
-  
-  
+  final List<dynamic> visitors ;
+  final List<dynamic> leaveRequests;
+  final List<dynamic> floors;
+  final List<dynamic> units;
 
    const GlobalState({
      this.userName ="",
@@ -44,6 +46,10 @@ part of 'global_bloc.dart';
       this.maintenanceRequests=0,
       this.totalNotices=0,
       this.complaints = const [],
+      this.visitors = const [],
+      this.leaveRequests = const[],
+      this.floors = const[],
+      this.units = const[],
    });
   
   
@@ -68,6 +74,11 @@ part of 'global_bloc.dart';
     int? maintenanceRequests,
     int? totalNotices,
     List<dynamic>? complaints,
+    List<dynamic>? visitor,
+    List<dynamic>? leaveRequests,
+    List<dynamic>? floors,
+     List<dynamic>? units,
+
   }) {
     return GlobalState(
           userName: userName ?? this.userName,
@@ -88,13 +99,18 @@ part of 'global_bloc.dart';
       maintenanceRequests: maintenanceRequests ?? this.maintenanceRequests,
       totalNotices: totalNotices ?? this.totalNotices,
       complaints: complaints ?? this.complaints,
+      visitors: visitor ?? this.visitors,
+      leaveRequests: leaveRequests??this.leaveRequests,
+      floors: floors??this.floors,
+      units: units??this.units,
+      
  
     );
   }
   
   @override
   List<Object?> get props => [userName, userEmail, isLoggedIn, userId, userImage, totalTenants, totalOwners, totalUnits, isLoading, totalFloor,
-  totalRenters, totalEmployees, totalFunds, pendingPayments, openComplaints, maintenanceRequests, totalNotices, complaints];
+  totalRenters, totalEmployees, totalFunds, pendingPayments, openComplaints, maintenanceRequests, totalNotices, complaints,visitors,leaveRequests,floors,units];
  }
 
 

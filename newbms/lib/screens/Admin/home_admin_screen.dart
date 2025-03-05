@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:newbms/screens/Admin/bottom_navigation_admin_screen.dart';
+import 'package:newbms/screens/Admin/Floor/floor_list_screen.dart';
+import 'package:newbms/screens/Admin/unite/unite_list_screen.dart';
 
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
 
 import '../../controllers/bloc/global_bloc.dart';
-import '../Tenant/home_tenant_screen.dart';
+
+import 'package:newbms/components/dashboard_card.dart';
+
+import 'dashbord_scren_admin.dart';
 
 class HomeAdminScreen extends StatefulWidget {
   const HomeAdminScreen({super.key});
@@ -32,82 +35,87 @@ class _HomeAdminScreenState extends State<HomeAdminScreen>
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return BlocConsumer<GlobalBloc, GlobalState>(
-      listener: (context, state) {
-      },
-      builder: (context, state) {
-        return Scaffold(
-          
-          body: state.isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : Column(
+Widget build(BuildContext context) {
+  return BlocConsumer<GlobalBloc, GlobalState>(
+    listener: (context, state) {},
+    builder: (context, state) {
+      return Scaffold(
+        body: state.isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : Container(
+                alignment: Alignment.topCenter,
+                margin: const EdgeInsets.symmetric(vertical: 20.0),
+                child: Wrap(
+                  alignment: WrapAlignment.start,
+                  runAlignment: WrapAlignment.start,
+                  spacing: 35.0,
+                  runSpacing: 35.0,
                   children: [
-                    // Statistiques au-dessus du TabBar
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          StatCard(
-                            icon: FeatherIcons.users,
-                            label: "Locataires",
-                            color: Colors.blue,
-                            value: state.totalTenants.toString(),
-                          ),
-                          StatCard(
-                            icon: FeatherIcons.user,
-                            label: "Propriétaires",
-                            color: Colors.green,
-                            value: state.totalOwners.toString(),
-                          ),
-                          StatCard(
-                            icon: FeatherIcons.home,
-                            label: "Units",
-                            color: Colors.orange,
-                            value: state.totalUnits.toString(),
-                          ),
-                          StatCard(
-                            icon: FeatherIcons.layers,
-                            label: "Floor",
-                            color: Colors.red,
-                            value: state.totalFloor.toString(),
-                          ),
-                           StatCard(
-                            icon: Icons.work,
-                            label: "Employee",
-                            color: Colors.deepPurpleAccent,
-                            value: state.totalEmployees.toString(),
-                          ),
-                        ],
-                      ),
+                    DashboardCard(
+                      icon: Icons.dashboard, // Already appropriate
+                      title: 'Dashboard',
+                      color: Colors.teal,
+                      onTap: () {
+                         Navigator.push(context, MaterialPageRoute(builder: (context)=>const DashbordScrenAdmin()));
+                      },
                     ),
-
-                    // TabBar sous les statistiques
-                    // TabBar(
-                    //   controller: _tabController,
-                    //   labelColor: Colors.teal,
-                    //   unselectedLabelColor: Colors.grey.shade600,
-                    //   indicatorColor: Colors.teal,
-                    //   tabs: [
-                    //     Tab(text: "Leave"),
-                    //     Tab(text: "Salary"),
-                    //     Tab(text: "Owner"),
-                    //     Tab(text: "Tenant"),
-                    //   ],
-                    // ),
-
-                    // Espace vide pour permettre aux pages d'occuper tout l'écran
-                    const Expanded(
-                      child:
-                          BottomNavigationAdminScreen(), // Ajoutez le BottomNavigation ici
+                    DashboardCard(
+                      icon: Icons.layers, // Better represents floors/levels
+                      title: 'Floor',
+                      color: Colors.teal,
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context)=>const FloorListScreen()));
+                      },
+                    ),
+                    DashboardCard(
+                      icon: Icons.meeting_room, // Represents a unit/space
+                      title: 'Unit',
+                      color: Colors.teal,
+                      onTap: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context)=>const UniteListScreen()));
+                      },
+                    ),
+                    DashboardCard(
+                      icon: Icons.apartment, // Better for buildings
+                      title: 'Building',
+                      color: Colors.teal,
+                      onTap: () {},
+                    ),
+                    DashboardCard(
+                      icon: Icons.report, // Already appropriate
+                      title: 'Complain',
+                      color: Colors.teal,
+                      onTap: () {},
+                    ),
+                    DashboardCard(
+                      icon: Icons.person_pin, // Represents ownership
+                      title: 'Owner',
+                      color: Colors.teal,
+                      onTap: () {},
+                    ),
+                    DashboardCard(
+                      icon: Icons.people_alt, // Better for tenants
+                      title: 'Tenant',
+                      color: Colors.teal,
+                      onTap: () {},
+                    ),
+                    DashboardCard(
+                      icon: Icons.work, // Better for employees
+                      title: 'Employee',
+                      color: Colors.teal,
+                      onTap: () {},
+                    ),
+                    DashboardCard(
+                      icon: Icons.description, // Represents contracts/documents
+                      title: 'Contracts',
+                      color: Colors.teal,
+                      onTap: () {},
                     ),
                   ],
                 ),
-        );
-      },
-    );
-  }
-}
+              ),
+      );
+    },
+  );
+}}
 

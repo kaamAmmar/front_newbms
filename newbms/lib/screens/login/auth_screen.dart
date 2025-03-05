@@ -77,8 +77,8 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    _emailController.text="benghaziaymen9@gmail.com";
-    _passwordController.text="Aymen123";
+    _emailController.text="fatma@gmail.com";
+    _passwordController.text="Fatma123";
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,

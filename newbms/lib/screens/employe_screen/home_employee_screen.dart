@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:newbms/components/dashboard_card.dart';
 import 'package:newbms/screens/employe_screen/dashbord_employe_screen.dart';
+import 'package:newbms/screens/employe_screen/leave/leave_list_scree.dart';
 import '../../controllers/bloc/global_bloc.dart';
 import 'complain/complain_screen.dart';
+import 'visitor/visitor_screen.dart';
 
 
 class HomeEmployeeScreen extends StatefulWidget {
@@ -68,7 +70,7 @@ class _HomeEmployeeScreenState extends State<HomeEmployeeScreen>
                         color: Colors.teal,
                         onTap: () {
                           // Add your navigation or action here
-                                                    Navigator.push(context, MaterialPageRoute(builder: (context)=>const ComplainListScreen()));
+                           Navigator.push(context, MaterialPageRoute(builder: (context)=>const ComplainListScreen()));
 
                         },
                       ),
@@ -78,6 +80,7 @@ class _HomeEmployeeScreenState extends State<HomeEmployeeScreen>
                         color: Colors.teal,
                         onTap: () {
                           // Add your navigation or action here
+                          Navigator.push(context, MaterialPageRoute(builder: (context)=>const VisitorScreen()));
                         },
                       ),
                       DashboardCard(
@@ -102,6 +105,7 @@ class _HomeEmployeeScreenState extends State<HomeEmployeeScreen>
                         color: Colors.teal,
                         onTap: () {
                           // Add your navigation or action here
+                          Navigator.push(context, MaterialPageRoute(builder: (context)=>const LeaveRequestTable()));
                         },
                       ),
                     ],

@@ -9,3 +9,16 @@ class GlobalLoadUserDataEvent extends GlobalEvent{
 class GlobalfetchComplainWithBuildingIdEvent extends GlobalEvent{
   GlobalfetchComplainWithBuildingIdEvent();
 }
+class GlobalfetchvisitorWithBuildingIdEvent extends GlobalEvent{
+  GlobalfetchvisitorWithBuildingIdEvent();
+}
+class GlobalfetchleaveWithUserIdEvent extends GlobalEvent{
+ GlobalfetchleaveWithUserIdEvent();
+
+}
+class GlobalfetchfloorWithBuildingIdEvent extends GlobalEvent{
+  GlobalfetchfloorWithBuildingIdEvent();
+}
+class  GlobalfetchUniteWithBuildingIdEvent  extends GlobalEvent{
+  GlobalfetchUniteWithBuildingIdEvent();
+}

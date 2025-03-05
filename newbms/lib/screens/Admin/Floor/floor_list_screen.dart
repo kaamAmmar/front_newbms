@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:dio/dio.dart';
 import 'package:newbms/screens/Admin/Floor/add_floor_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart'; // Importation ajoutée
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:newbms/controllers/bloc/global_bloc.dart';
 
 class FloorListScreen extends StatefulWidget {
   const FloorListScreen({super.key});
@@ -12,93 +12,94 @@ class FloorListScreen extends StatefulWidget {
 }
 
 class _FloorListScreenState extends State<FloorListScreen> {
-  int? buildingId;
-  final Dio dio = Dio();
+ 
 
   @override
   void initState() {
     super.initState();
-    _loadBuildingId();
+    // _loadBuildingId();
+    context.read<GlobalBloc>().add(GlobalfetchfloorWithBuildingIdEvent ());
   }
 
-  Future<void> _loadBuildingId() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? storedBuildingId = prefs.getString("building_id");
-    print("Value stored in SharedPreferences: $storedBuildingId");
+  // Future<void> _loadBuildingId() async {
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   String? storedBuildingId = prefs.getString("building_id");
+  //   print("Value stored in SharedPreferences: $storedBuildingId");
 
-    if (storedBuildingId != null && storedBuildingId.isNotEmpty) {
-      setState(() {
-        buildingId = int.tryParse(storedBuildingId);
-      });
-    } else {
-      print("No building_id found in preferences");
-      setState(() {
-        buildingId = 0;
-      });
-    }
-    print("buildingId after loading: $buildingId");
-  }
+  //   if (storedBuildingId != null && storedBuildingId.isNotEmpty) {
+  //     setState(() {
+  //       buildingId = int.tryParse(storedBuildingId);
+  //     });
+  //   } else {
+  //     print("No building_id found in preferences");
+  //     setState(() {
+  //       buildingId = 0;
+  //     });
+  //   }
+  //   print("buildingId after loading: $buildingId");
+  // }
 
-  Future<List<dynamic>> fetchFloors() async {
-    if (buildingId == null || buildingId == 0) {
-      print("buildingId is invalid");
-      return [];
-    }
+  // Future<List<dynamic>> fetchFloors() async {
+  //   if (buildingId == null || buildingId == 0) {
+  //     print("buildingId is invalid");
+  //     return [];
+  //   }
 
-    print("Sending request with buildingId: $buildingId");
-    try {
-      final response = await dio.get(
-        "http://localhost:8000/api/listFloorBuilding/$buildingId",
-      );
-      // print("API Response: ${response.data}");
-      return response.data is Map ? response.data['data'] ?? [] : response.data;
-    } catch (e) {
-      print("Error during request: $e");
-      return [];
-    }
-  }
+  //   print("Sending request with buildingId: $buildingId");
+  //   try {
+  //     final response = await dio.get(
+  //       "http://localhost:8000/api/listFloorBuilding/$buildingId",
+  //     );
+  //     // print("API Response: ${response.data}");
+  //     return response.data is Map ? response.data['data'] ?? [] : response.data;
+  //   } catch (e) {
+  //     print("Error during request: $e");
+  //     return [];
+  //   }
+  // }
 
-  Future<void> deleteFloor(int floorId) async {
-    await dio.delete("http://localhost:8000/api/deleteFloor/$floorId");
-    setState(() {});
-  }
+  // Future<void> deleteFloor(int floorId) async {
+  //   await dio.delete("http://localhost:8000/api/deleteFloor/$floorId");
+  //   setState(() {});
+  // }
 
-  Future<void> updateFloor(
-    int floorId,
-    String name,
-    int num,
-    int elevator,
-    int area,
-  ) async {
-    if (buildingId == null || buildingId == 0) {
-      throw Exception("buildingId is invalid for update");
-    }
+  // Future<void> updateFloor(
+  //   int floorId,
+  //   String name,
+  //   int num,
+  //   int elevator,
+  //   int area,
+  // ) async {
+  //   if (buildingId == null || buildingId == 0) {
+  //     throw Exception("buildingId is invalid for update");
+  //   }
 
-    try {
-      final response = await dio.put(
-        "http://localhost:8000/api/updateFloor/$floorId",
-        data: {
-          "building_id": buildingId,
-          "floor_name": name,
-          "floor_num": num,
-          "floor_elevator": elevator,
-          "floor_area": area,
-        },
-      );
+  //   try {
+  //     final response = await dio.put(
+  //       "http://localhost:8000/api/updateFloor/$floorId",
+  //       data: {
+  //         "building_id": buildingId,
+  //         "floor_name": name,
+  //         "floor_num": num,
+  //         "floor_elevator": elevator,
+  //         "floor_area": area,
+  //       },
+  //     );
 
-      print("Sending update request for floorId: $floorId with buildingId: $buildingId");
-      if (response.statusCode == 200) {
-        setState(() {});
-      } else {
-        throw Exception("Error updating floor: ${response.data}");
-      }
-    } catch (e) {
-      print("Error: $e");
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error during update: $e")),
-      );
-    }
-  }
+  //     print(
+  //         "Sending update request for floorId: $floorId with buildingId: $buildingId");
+  //     if (response.statusCode == 200) {
+  //       setState(() {});
+  //     } else {
+  //       throw Exception("Error updating floor: ${response.data}");
+  //     }
+  //   } catch (e) {
+  //     print("Error: $e");
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(content: Text("Error during update: $e")),
+  //     );
+  //   }
+  // }
 
   void showEditDialog(Map<String, dynamic> floor) {
     TextEditingController nameController = TextEditingController(
@@ -125,21 +126,27 @@ class _FloorListScreenState extends State<FloorListScreen> {
                   children: [
                     TextField(
                       controller: nameController,
-                      decoration: const InputDecoration(labelText: "Floor Name"),
+                      decoration:
+                          const InputDecoration(labelText: "Floor Name"),
                     ),
                     const SizedBox(height: 16), // Espacement ajouté
                     TextField(
                       controller: numController,
-                      decoration: const InputDecoration(labelText: "Floor Number"),
+                      decoration:
+                          const InputDecoration(labelText: "Floor Number"),
                       keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly], // Contrôle int
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly
+                      ], // Contrôle int
                     ),
                     const SizedBox(height: 16), // Espacement ajouté
                     TextField(
                       controller: areaController,
                       decoration: const InputDecoration(labelText: "Area"),
                       keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly], // Contrôle int
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly
+                      ], // Contrôle int
                     ),
                     const SizedBox(height: 16), // Espacement ajouté
                     Row(
@@ -165,13 +172,13 @@ class _FloorListScreenState extends State<FloorListScreen> {
                 ),
                 ElevatedButton(
                   onPressed: () async {
-                    await updateFloor(
-                      floor["floor_id"],
-                      nameController.text,
-                      int.parse(numController.text),
-                      elevatorAvailable ? 1 : 0,
-                      int.parse(areaController.text),
-                    );
+                    // await updateFloor(
+                    //   floor["floor_id"],
+                    //   nameController.text,
+                    //   int.parse(numController.text),
+                    //   elevatorAvailable ? 1 : 0,
+                    //   int.parse(areaController.text),
+                    // );
                     Navigator.pop(context);
                     setState(() {});
                   },
@@ -229,8 +236,8 @@ class _FloorListScreenState extends State<FloorListScreen> {
           ),
           ElevatedButton(
             onPressed: () {
-              deleteFloor(floorId);
-              Navigator.pop(context);
+              // deleteFloor(floorId);
+              // Navigator.pop(context);
             },
             child: const Text("Delete"),
           ),
@@ -239,84 +246,78 @@ class _FloorListScreenState extends State<FloorListScreen> {
     );
   }
 
-  @override
+@override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: FutureBuilder<List<dynamic>>(
-        future: fetchFloors(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return const Center(child: Text("No floors found"));
-          }
-
-          return ListView.builder(
-            itemCount: snapshot.data!.length,
-            itemBuilder: (context, index) {
-              final floor = snapshot.data![index];
-
-              return Card(
-                margin: const EdgeInsets.all(8),
-                child: ListTile(
-                  leading: const Icon(Icons.apartment, color: Colors.teal),
-                  title: Text(
-                    floor["floor_name"],
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text("Number: ${floor["floor_num"]}"),
-                      Text("Area: ${floor["floor_area"]} m²"),
-                      Text(
-                        "Elevator: ${floor["floor_elevator"] == 1 ? "✅ Available" : "❌ Not Available"}",
+    return BlocConsumer<GlobalBloc, GlobalState>(  // Correction ici: GlobalState au lieu de GlobalBlocState
+      listener: (context, state) {},
+      builder: (context, state) {
+        return Scaffold(
+          body: state.floors.isEmpty
+              ? const Center(child: Text("No floors found"))
+              : ListView.builder(
+                  itemCount: state.floors.length,
+                  itemBuilder: (context, index) {
+                    final floor = state.floors[index];
+                    return Card(
+                      margin: const EdgeInsets.all(8),
+                      child: ListTile(
+                        leading: const Icon(Icons.apartment, color: Colors.teal),
+                        title: Text(
+                          floor["floor_name"],
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text("Number: ${floor["floor_num"]}"),
+                            Text("Area: ${floor["floor_area"]} m²"),
+                            Text(
+                              "Elevator: ${floor["floor_elevator"] == 1 ? "✅ Available" : "❌ Not Available"}",
+                            ),
+                          ],
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.visibility, color: Colors.black),
+                              onPressed: () => showDetailsDialog(floor),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.edit, color: Colors.green),
+                              onPressed: () => showEditDialog(floor),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete, color: Colors.red),
+                              onPressed: () => confirmDelete(floor["floor_id"]),
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.visibility, color: Colors.black),
-                        onPressed: () => showDetailsDialog(floor),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.edit, color: Colors.green),
-                        onPressed: () => showEditDialog(floor),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.delete, color: Colors.red),
-                        onPressed: () => confirmDelete(floor["floor_id"]),
-                      ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
+          floatingActionButton: FloatingActionButton(
+            onPressed: () {
+              showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                ),
+                builder: (context) {
+                  return const FractionallySizedBox(
+                    heightFactor: 0.5, // Limite à 50% de la hauteur de l'écran
+                    child: AddFloorBottomSheet(),
+                  );
+                },
               );
             },
-          );
-        },
-      ),
-      floatingActionButton: FloatingActionButton(
-  onPressed: () {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return FractionallySizedBox(
-          heightFactor: 0.5, // Limite à 50% de la hauteur de l'écran
-          child: AddFloorBottomSheet(),
+            child: const Icon(Icons.add),
+            backgroundColor: Colors.teal,
+          ),
         );
       },
-    );
-  },
-  child: const Icon(Icons.add),
-  backgroundColor: Colors.teal,
-),
     );
   }
 }

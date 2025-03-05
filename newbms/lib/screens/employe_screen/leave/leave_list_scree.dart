@@ -1,22 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:intl/intl.dart';
+import 'package:newbms/controllers/bloc/global_bloc.dart';
 import 'package:newbms/screens/employe_screen/leave/add_leave_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class LeaveRequestTable extends StatefulWidget {
-  final int userId;
-
-  const LeaveRequestTable({Key? key, required this.userId}) : super(key: key);
+  const LeaveRequestTable({
+    Key? key,
+  }) : super(key: key);
 
   @override
   _LeaveRequestTableState createState() => _LeaveRequestTableState();
 }
 
 class _LeaveRequestTableState extends State<LeaveRequestTable> {
-  final String apiEndpoint = 'http://localhost:8000/api';
-  List<dynamic> leaveRequests = [];
   List<dynamic> filteredRequests = [];
   TextEditingController searchController = TextEditingController();
   final DateFormat _dateFormat = DateFormat('yyyy-MM-dd');
@@ -25,34 +23,10 @@ class _LeaveRequestTableState extends State<LeaveRequestTable> {
   @override
   void initState() {
     super.initState();
-    fetchLeaveRequests();
-    _loadBuildingId();
+    context.read<GlobalBloc>().add(GlobalfetchleaveWithUserIdEvent());
   }
 
-  Future<void> _loadBuildingId() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    setState(() {
-      idUser = int.tryParse(prefs.getString("user_id") ?? "") ?? 0;
-    });
-  }
-
-  Future<void> fetchLeaveRequests() async {
-    final response = await http.get(
-      Uri.parse('$apiEndpoint/getUserRequest/${widget.userId}'),
-    );
-    if (response.statusCode == 200) {
-      setState(() {
-        leaveRequests = json.decode(response.body)['data'];
-        filteredRequests = leaveRequests;
-      });
-    } else {
-      print(
-        'Failed to load leave requests. Status Code: ${response.statusCode}',
-      );
-    }
-  }
-
-  void filterRequests(String query) {
+  /*void filterRequests(String query) {
     setState(() {
       filteredRequests = leaveRequests.where((request) {
         return request['leave_text'].toLowerCase().contains(
@@ -89,7 +63,7 @@ class _LeaveRequestTableState extends State<LeaveRequestTable> {
     if (response.statusCode == 200) {
       fetchLeaveRequests();
     }
-  }
+  }*/
 
   void _showEditDialog(
     int leaveId,
@@ -159,12 +133,12 @@ class _LeaveRequestTableState extends State<LeaveRequestTable> {
             ),
             ElevatedButton(
               onPressed: () {
-                _updateLeaveText(
-                  leaveId,
-                  textController.text,
-                  startDate,
-                  endDate,
-                );
+                // _updateLeaveText(
+                //   leaveId,
+                //   textController.text,
+                //   startDate,
+                //   endDate,
+                // );
                 Navigator.pop(context);
               },
               child: const Text('Save'),
@@ -177,124 +151,139 @@ class _LeaveRequestTableState extends State<LeaveRequestTable> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Column(
-          children: [
-            TextField(
-              controller: searchController,
-              decoration: const InputDecoration(
-                labelText: 'Search',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-              ),
-              onChanged: filterRequests,
-            ),
-            Expanded(
-              child: ListView.builder(
-                itemCount: filteredRequests.length,
-                itemBuilder: (context, index) {
-                  var request = filteredRequests[index];
-                  return Card(
-                    margin: const EdgeInsets.symmetric(vertical: 8),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(Icons.description, color: Colors.blue),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  request['leave_text'],
-                                  style: const TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 5),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.check_circle,
-                                color: request['leave_status'] == 'Accepted'
-                                    ? Colors.green
-                                    : Colors.red,
-                              ),
-                              const SizedBox(width: 8),
-                              Text('Status: ${request['leave_status']}'),
-                            ],
-                          ),
-                          const SizedBox(height: 5),
-                          Row(
-                            children: [
-                              const Icon(Icons.date_range, color: Colors.orange),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Start: ${_dateFormat.format(DateTime.parse(request['leave_from']))}',
-                              ),
-                            ],
-                          ),
-                          Row(
-                            children: [
-                              const Icon(Icons.date_range, color: Colors.orange),
-                              const SizedBox(width: 8),
-                              Text(
-                                'End: ${_dateFormat.format(DateTime.parse(request['leave_to']))}',
-                              ),
-                            ],
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              IconButton(
-                                onPressed: () => _showEditDialog(
-                                  request['leave_id'],
-                                  request['leave_text'],
-                                  DateTime.parse(request['leave_from']),
-                                  DateTime.parse(request['leave_to']),
-                                ),
-                                icon: const Icon(Icons.edit, color: Colors.black),
-                              ),
-                              IconButton(
-                                onPressed: () => _deleteLeave(request['leave_id']),
-                                icon: const Icon(Icons.delete, color: Colors.black),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+    return BlocConsumer<GlobalBloc, GlobalState>(
+      listener: (context, state) {},
+      builder: (context, state) {
+        return SafeArea(
+          child: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Column(
+                children: [
+                  TextField(
+                    controller: searchController,
+                    decoration: const InputDecoration(
+                      labelText: 'Search',
+                      prefixIcon: Icon(Icons.search),
+                      border: OutlineInputBorder(),
                     ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: idUser != 0
-          ? FloatingActionButton(
-              onPressed: () {
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(20),
+                    onChanged: (data) {}, //filterRequests,
+                  ),
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: state.leaveRequests.length,
+                      itemBuilder: (context, index) {
+                        var request = state.leaveRequests[index];
+                        return Card(
+                          margin: const EdgeInsets.symmetric(vertical: 8),
+                          child: Padding(
+                            padding: const EdgeInsets.all(12.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(Icons.description,
+                                        color: Colors.blue),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        request['leave_text'],
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 5),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.check_circle,
+                                      color:
+                                          request['leave_status'] == 'Accepted'
+                                              ? Colors.green
+                                              : Colors.red,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text('Status: ${request['leave_status']}'),
+                                  ],
+                                ),
+                                const SizedBox(height: 5),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.date_range,
+                                        color: Colors.orange),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'Start: ${_dateFormat.format(DateTime.parse(request['leave_from']))}',
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.date_range,
+                                        color: Colors.orange),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'End: ${_dateFormat.format(DateTime.parse(request['leave_to']))}',
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    IconButton(
+                                      onPressed: () => _showEditDialog(
+                                        request['leave_id'],
+                                        request['leave_text'],
+                                        DateTime.parse(request['leave_from']),
+                                        DateTime.parse(request['leave_to']),
+                                      ),
+                                      icon: const Icon(Icons.edit,
+                                          color: Colors.black),
+                                    ),
+                                    IconButton(
+                                      onPressed:
+                                          () {}, // _deleteLeave(request['leave_id']),
+                                      icon: const Icon(Icons.delete,
+                                          color: Colors.black),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
-                  builder: (context) {
-                    return AddLeave(userId: idUser);
-                  },
-                );
-              },
-              child: const Icon(Icons.add),
-              backgroundColor: Colors.teal,
-            )
-          : null,
+                ],
+              ),
+            ),
+            floatingActionButton: idUser != 0
+                ? FloatingActionButton(
+                    onPressed: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(20),
+                          ),
+                        ),
+                        builder: (context) {
+                          return AddLeave(userId: idUser);
+                        },
+                      );
+                    },
+                    child: const Icon(Icons.add),
+                    backgroundColor: Colors.teal,
+                  )
+                : null,
+          ),
+        );
+      },
     );
   }
 }
